@@ -23,8 +23,8 @@
   <div class="wrap">
     <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="30" height="30">snelkat</a>
     <nav class="site-nav">
-      <a href="https://pythonic.nl/snelkat/">Docs</a>
-      <a class="hide-sm" href="https://pythonic.nl/snelkat/tutorials/index.html">Tutorials</a>
+      <a href="../docs/index.html">Docs</a>
+      <a class="hide-sm" href="../docs/tutorials/index.html">Tutorials</a>
       <a href="../news/index.html">News</a>
       <a href="https://github.com/gijzelaerr/snelkat">GitHub</a>
       <a class="hide-sm" href="https://pypi.org/project/snelkat/">PyPI</a>
@@ -112,7 +112,7 @@
     <p><strong>snelkat is a tested research tool, not yet a validated replacement for CARACal.</strong></p>
     <p>Each port is checked against the tool it came from: QuartiCal's solver reproduces to 1.4&times;10<sup>&minus;15</sup>, Tricolour's flags are identical, the casacore table writer is byte-identical to casacore 3.8.1, and ducc0's wgridder agrees to 10<sup>&minus;12</sup> of the peak away from the field edge.</p>
     <p>This release also carries a first, partial comparison with CARACal 1.2.2 as shipped. On one UHF self-calibration and imaging cut, snelkat's images are within every frozen bound of CARACal's, and of a WSClean 3.7 and QuartiCal 0.2.7 stand-in, when GeMClean runs with the opt-in <code>-major-iteration-mode single</code>. With the default <code>dual</code> they are not: faint flux stays in the residual, as it does with WSClean 3.7's default. On a held-out L-band block, snelkat's self-calibration and imaging are comparable with the stand-in. The full UHF chain, the flagging and calibrator rows, and a fair cost comparison are still to come (<a href="https://github.com/gijzelaerr/snelkat/issues/605">#605</a>, for 0.8.0). Until a matched rerun on a Linux host with natively built tools is done, we make no speed claim against WSClean, QuartiCal or CARACal.</p>
-    <p>L band misses some acceptance gates, and UHF and S band run end to end but are not validated. The <a href="https://pythonic.nl/snelkat/limits.html">known limits</a> list the rest.</p>
+    <p>L band misses some acceptance gates, and UHF and S band run end to end but are not validated. The <a href="../docs/limits.html">known limits</a> list the rest.</p>
   </div>
 
   <h2>What comes next</h2>
@@ -141,7 +141,7 @@
   <p>snelkat stands on the work of the people who wrote the tools it ports and checks itself against: QuartiCal and CubiCal (Jonathan Kenyon and colleagues), Tricolour (Ben Hugo and colleagues), WSClean, radler and AOFlagger (Andr&eacute; Offringa), ducc0 (Martin Reinecke), codex-africanus (Simon Perkins), CARACal (Gyula J&oacute;zsa and colleagues), Stimela (Oleg Smirnov, Sphesihle Makhathini and colleagues), breizorro and oxkat (Ian Heywood), casacore and CASA, and others named on the <a href="../index.html#credits">credits list</a>. If snelkat helps your research, please cite their papers as well. The MeerKAT telescope is operated by the South African Radio Astronomy Observatory, which is a facility of the National Research Foundation, an agency of the Department of Science and Innovation.</p>
 
   <h2>Try it, and tell us</h2>
-  <p>Start with the <a href="https://pythonic.nl/snelkat/quickstart.html">quick start</a> or the <a href="https://pythonic.nl/snelkat/tutorials/notebooks/00-ms-to-image.html">first tutorial</a>, which takes a simulated MeerKAT Measurement Set to an image in under a minute. Reports from real data, good or bad, are the most useful thing you can send: open an <a href="https://github.com/gijzelaerr/snelkat/issues">issue</a>. The complete list of changes is in the <a href="https://github.com/gijzelaerr/snelkat/releases/tag/v0.7.0">release notes</a>.</p>
+  <p>Start with the <a href="../docs/quickstart.html">quick start</a> or the <a href="../docs/tutorials/notebooks/00-ms-to-image.html">first tutorial</a>, which takes a simulated MeerKAT Measurement Set to an image in under a minute. Reports from real data, good or bad, are the most useful thing you can send: open an <a href="https://github.com/gijzelaerr/snelkat/issues">issue</a>. The complete list of changes is in the <a href="https://github.com/gijzelaerr/snelkat/releases/tag/v0.7.0">release notes</a>.</p>
 </article>
 </main>
 
@@ -152,7 +152,7 @@
       <p>GPL-3.0 as distributed; snelkat's own code is MIT, file by file.</p>
     </div>
     <div>
-      <p><a href="https://pythonic.nl/snelkat/">Documentation</a> &middot; <a href="https://github.com/gijzelaerr/snelkat">GitHub</a> &middot; <a href="https://pypi.org/project/snelkat/">PyPI</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/issues">Issues</a></p>
+      <p><a href="../docs/index.html">Documentation</a> &middot; <a href="https://github.com/gijzelaerr/snelkat">GitHub</a> &middot; <a href="https://pypi.org/project/snelkat/">PyPI</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/issues">Issues</a></p>
       <p><a href="https://github.com/gijzelaerr/snelkat/blob/main/CITATION.cff">How to cite</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/blob/main/CONTRIBUTING.md">Contributing</a></p>
     </div>
   </div>

@@ -22,8 +22,8 @@
   <div class="wrap">
     <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="30" height="30">snelkat</a>
     <nav class="site-nav">
-      <a href="https://pythonic.nl/snelkat/">Docs</a>
-      <a class="hide-sm" href="https://pythonic.nl/snelkat/tutorials/index.html">Tutorials</a>
+      <a href="docs/index.html">Docs</a>
+      <a class="hide-sm" href="docs/tutorials/index.html">Tutorials</a>
       <a href="news/index.html">News</a>
       <a href="https://github.com/gijzelaerr/snelkat">GitHub</a>
       <a class="hide-sm" href="https://pypi.org/project/snelkat/">PyPI</a>
@@ -43,8 +43,8 @@
 snel config defaults &gt; config.yaml
 snel run config.yaml my.ms</code></pre>
       <div class="buttons">
-        <a class="btn btn-primary" href="https://pythonic.nl/snelkat/quickstart.html">Quick start</a>
-        <a class="btn btn-ghost" href="https://pythonic.nl/snelkat/tutorials/notebooks/00-ms-to-image.html">First tutorial</a>
+        <a class="btn btn-primary" href="docs/quickstart.html">Quick start</a>
+        <a class="btn btn-ghost" href="docs/tutorials/notebooks/00-ms-to-image.html">First tutorial</a>
         <a class="btn btn-ghost" href="https://github.com/gijzelaerr/snelkat">Source</a>
       </div>
     </div>
@@ -101,7 +101,7 @@ snel run config.yaml my.ms</code></pre>
         <li>Reads and writes what you already use: CASA tables, QuartiCal stores, H5parm, killMS solutions, Tigger, WSClean and BBS sky models, MVFv4.</li>
         <li>Wheels for Linux, macOS and Windows; no Rust compiler needed.</li>
       </ul>
-      <p>The oracles and their frozen tolerances are in the <a href="https://pythonic.nl/snelkat/developer/claims.html">claims rules</a>.</p>
+      <p>The oracles and their frozen tolerances are in the <a href="docs/developer/claims.html">claims rules</a>.</p>
     </div>
     <div>
       <p class="kicker">Where it stands</p>
@@ -110,7 +110,7 @@ snel run config.yaml my.ms</code></pre>
         <p><strong>snelkat is not yet a validated replacement for CARACal.</strong></p>
         <p>The ports reproduce their upstream tools. Against CARACal 1.2.2 as shipped, one UHF self-calibration and imaging cut is within every frozen bound with the opt-in <code>single</code> major-iteration mode; the full comparison is still open (<a href="https://github.com/gijzelaerr/snelkat/issues/605">#605</a>).</p>
         <p>L band misses some acceptance gates; UHF and S band run end to end but are not validated. Speed against upstream tools is not claimed until a matched rerun on a Linux host is done.</p>
-        <p>Read the <a href="https://pythonic.nl/snelkat/limits.html">known limits</a> before you rely on a result.</p>
+        <p>Read the <a href="docs/limits.html">known limits</a> before you rely on a result.</p>
       </div>
     </div>
   </div>
@@ -130,10 +130,10 @@ snel run config.yaml my.ms</code></pre>
       <p class="kicker">Learn</p>
       <h2>Start here</h2>
       <ul class="ticks">
-        <li><a href="https://pythonic.nl/snelkat/installation.html">Installation</a>, extras and building from source.</li>
-        <li><a href="https://pythonic.nl/snelkat/tutorials/index.html">Tutorials</a>, from a first look at radio data to the chain on real MeerKAT data, on public fixtures.</li>
-        <li><a href="https://pythonic.nl/snelkat/casa-users.html">Notes for CASA users</a>.</li>
-        <li><a href="https://pythonic.nl/snelkat/mcp.html">The MCP server</a> (<code>snel mcp</code>), for working with an AI assistant on your own Measurement Set.</li>
+        <li><a href="docs/installation.html">Installation</a>, extras and building from source.</li>
+        <li><a href="docs/tutorials/index.html">Tutorials</a>, from a first look at radio data to the chain on real MeerKAT data, on public fixtures.</li>
+        <li><a href="docs/casa-users.html">Notes for CASA users</a>, and the <a href="docs/cli.html">command line</a> and <a href="docs/api/index.html">Python API</a> references.</li>
+        <li><a href="docs/mcp.html">The MCP server</a> (<code>snel mcp</code>), for working with an AI assistant on your own Measurement Set.</li>
         <li>The <a href="https://github.com/gijzelaerr/snelkat/blob/main/research/README.md">research index</a>, negative results included.</li>
       </ul>
     </div>
@@ -166,7 +166,7 @@ snel run config.yaml my.ms</code></pre>
   <div class="wrap">
     <p class="kicker">Credits</p>
     <h2>Built on the work of others</h2>
-    <p class="narrow">snelkat ports, translates or follows the software below. If snelkat helps your research, please cite these papers as well as snelkat. The <a href="https://pythonic.nl/snelkat/licence.html">full list, with licences</a>, is in the documentation.</p>
+    <p class="narrow">snelkat ports, translates or follows the software below. If snelkat helps your research, please cite these papers as well as snelkat. The <a href="docs/licence.html">full list, with licences</a>, is in the documentation.</p>
     <ul class="credits">
       <li><a href="https://github.com/ratt-ru/QuartiCal">QuartiCal</a> and CubiCal, J. S. Kenyon et al.</li>
       <li><a href="https://github.com/ratt-ru/tricolour">Tricolour</a>, B. V. Hugo et al.</li>
@@ -198,7 +198,7 @@ snel run config.yaml my.ms</code></pre>
       <p>GPL-3.0 as distributed; snelkat's own code is MIT, file by file.</p>
     </div>
     <div>
-      <p><a href="https://pythonic.nl/snelkat/">Documentation</a> &middot; <a href="https://github.com/gijzelaerr/snelkat">GitHub</a> &middot; <a href="https://pypi.org/project/snelkat/">PyPI</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/issues">Issues</a></p>
+      <p><a href="docs/index.html">Documentation</a> &middot; <a href="https://github.com/gijzelaerr/snelkat">GitHub</a> &middot; <a href="https://pypi.org/project/snelkat/">PyPI</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/issues">Issues</a></p>
       <p><a href="https://github.com/gijzelaerr/snelkat/blob/main/CITATION.cff">How to cite</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/blob/main/CONTRIBUTING.md">Contributing</a></p>
     </div>
   </div>
