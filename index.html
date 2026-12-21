@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>snelkat: flagging, calibration and imaging for MeerKAT</title>
+<meta name="description" content="snelkat takes a MeerKAT Measurement Set from raw visibilities to a calibrated image: flagging, calibration, self-calibration and imaging on one Rust core, from one pip install.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="alternate" type="application/atom+xml" title="snelkat news" href="feed.xml">
+<meta property="og:title" content="snelkat">
+<meta property="og:description" content="Flagging, calibration and imaging for MeerKAT on one Rust core, from one pip install.">
+<meta property="og:image" content="https://snelkat.github.io/assets/eso137-006-lband-1600.jpg">
+<meta property="og:url" content="https://snelkat.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="30" height="30">snelkat</a>
+    <nav class="site-nav">
+      <a href="https://pythonic.nl/snelkat/">Docs</a>
+      <a class="hide-sm" href="https://pythonic.nl/snelkat/tutorials/index.html">Tutorials</a>
+      <a href="news/index.html">News</a>
+      <a href="https://github.com/gijzelaerr/snelkat">GitHub</a>
+      <a class="hide-sm" href="https://pypi.org/project/snelkat/">PyPI</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <a class="badge" href="news/snelkat-0.7.0.html">New: snelkat 0.7.0 is out &rarr;</a>
+      <h1>MeerKAT data, from raw visibilities to a calibrated image.</h1>
+      <p class="lede">Flagging, calibration, self-calibration and imaging on one Rust core, driven from Python and one command line. No CASA, no containers.</p>
+<pre><code>pip install snelkat
+snel config defaults &gt; config.yaml
+snel run config.yaml my.ms</code></pre>
+      <div class="buttons">
+        <a class="btn btn-primary" href="https://pythonic.nl/snelkat/quickstart.html">Quick start</a>
+        <a class="btn btn-ghost" href="https://pythonic.nl/snelkat/tutorials/notebooks/00-ms-to-image.html">First tutorial</a>
+        <a class="btn btn-ghost" href="https://github.com/gijzelaerr/snelkat">Source</a>
+      </div>
+    </div>
+    <figure>
+      <img src="assets/eso137-006-lband-900.jpg" srcset="assets/eso137-006-lband-900.jpg 900w, assets/eso137-006-lband-1600.jpg 1600w" sizes="(max-width: 860px) 100vw, 34rem" width="900" height="844" alt="The radio galaxy ESO 137-006 at MeerKAT L band: two bright lobes joined by a jet, with thin collimated threads between them.">
+      <figcaption>ESO 137-006, MeerKAT L band (856&ndash;1712 MHz), one hour of data, calibrated, self-calibrated and imaged with snelkat. Beam 6.7&Prime; &times; 4.1&Prime;, rms 20 &micro;Jy/beam, apparent flux. The threads between the lobes were found by <a href="https://arxiv.org/abs/2004.03203">Ramatsoku et al. (2020)</a>, whose field data are CC BY 4.0.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What it does</p>
+    <h2>One chain, one install</h2>
+    <div class="grid3">
+      <div class="card">
+        <h3>Flag</h3>
+        <p>Tricolour's SumThreshold strategies and static masks, with identical flags, and MeerKAT's known-RFI lists.</p>
+      </div>
+      <div class="card">
+        <h3>Calibrate</h3>
+        <p>CARACal's terms (K, G, B, A, F and polarisation) solved into CASA tables, applied, then self-calibration with QuartiCal's solver.</p>
+      </div>
+      <div class="card">
+        <h3>Image</h3>
+        <p>GeMClean, a WSClean-style imager: Briggs weights, w-stacking, multiscale and joined-channel CLEAN, automatic masks.</p>
+      </div>
+      <div class="card">
+        <h3>Spectral line</h3>
+        <p>Model and continuum subtraction, Doppler regridding, cubes, 3-D masks and QA with <code>snel line</code>. New in 0.7.0.</p>
+      </div>
+      <div class="card">
+        <h3>Ingest and split</h3>
+        <p><code>snel ingest</code> turns an MVFv4 archive into a Measurement Set and <code>snel split</code> cuts it, without CASA.</p>
+      </div>
+      <div class="card">
+        <h3>Bring your config</h3>
+        <p><code>snel config from-caracal</code> maps a CARACal YAML onto snelkat's settings and names every key it refuses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">Why use it</p>
+      <h2>Checked against the tools it came from</h2>
+      <ul class="ticks">
+        <li>QuartiCal's solver reproduces to 1.4&times;10<sup>&minus;15</sup>; Tricolour's flags are identical.</li>
+        <li>The casacore table writer is byte-identical to casacore 3.8.1.</li>
+        <li>ducc0's wgridder agrees to 10<sup>&minus;12</sup> of the peak away from the field edge.</li>
+        <li>Outputs are bit-identical from 1 to 16 threads, every call writes a receipt, and a run resumes where it stopped.</li>
+        <li>Reads and writes what you already use: CASA tables, QuartiCal stores, H5parm, killMS solutions, Tigger, WSClean and BBS sky models, MVFv4.</li>
+        <li>Wheels for Linux, macOS and Windows; no Rust compiler needed.</li>
+      </ul>
+      <p>The oracles and their frozen tolerances are in the <a href="https://pythonic.nl/snelkat/developer/claims.html">claims rules</a>.</p>
+    </div>
+    <div>
+      <p class="kicker">Where it stands</p>
+      <h2>A tested research tool</h2>
+      <div class="status">
+        <p><strong>snelkat is not yet a validated replacement for CARACal.</strong></p>
+        <p>The ports reproduce their upstream tools. Against CARACal 1.2.2 as shipped, one UHF self-calibration and imaging cut is within every frozen bound with the opt-in <code>single</code> major-iteration mode; the full comparison is still open (<a href="https://github.com/gijzelaerr/snelkat/issues/605">#605</a>).</p>
+        <p>L band misses some acceptance gates; UHF and S band run end to end but are not validated. Speed against upstream tools is not claimed until a matched rerun on a Linux host is done.</p>
+        <p>Read the <a href="https://pythonic.nl/snelkat/limits.html">known limits</a> before you rely on a result.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">News</p>
+      <h2>Latest</h2>
+      <ul class="news-list">
+        <li><time datetime="2026-12-21">21 December 2026</time><a href="news/snelkat-0.7.0.html">snelkat 0.7.0: rang is now snelkat</a></li>
+      </ul>
+      <p><a href="news/index.html">All news</a> &middot; <a href="feed.xml">Atom feed</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/blob/main/CHANGELOG.md">Changelog</a></p>
+    </div>
+    <div>
+      <p class="kicker">Learn</p>
+      <h2>Start here</h2>
+      <ul class="ticks">
+        <li><a href="https://pythonic.nl/snelkat/installation.html">Installation</a>, extras and building from source.</li>
+        <li><a href="https://pythonic.nl/snelkat/tutorials/index.html">Tutorials</a>, from a first look at radio data to the chain on real MeerKAT data, on public fixtures.</li>
+        <li><a href="https://pythonic.nl/snelkat/casa-users.html">Notes for CASA users</a>.</li>
+        <li><a href="https://pythonic.nl/snelkat/mcp.html">The MCP server</a> (<code>snel mcp</code>), for working with an AI assistant on your own Measurement Set.</li>
+        <li>The <a href="https://github.com/gijzelaerr/snelkat/blob/main/research/README.md">research index</a>, negative results included.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="credits">
+  <div class="wrap">
+    <p class="kicker">Credits</p>
+    <h2>Built on the work of others</h2>
+    <p class="narrow">snelkat ports, translates or follows the software below. If snelkat helps your research, please cite these papers as well as snelkat. The <a href="https://pythonic.nl/snelkat/licence.html">full list, with licences</a>, is in the documentation.</p>
+    <ul class="credits">
+      <li><a href="https://github.com/ratt-ru/QuartiCal">QuartiCal</a> and CubiCal, J. S. Kenyon et al.</li>
+      <li><a href="https://github.com/ratt-ru/tricolour">Tricolour</a>, B. V. Hugo et al.</li>
+      <li><a href="https://gitlab.com/aroffringa/aoflagger">AOFlagger</a>, A. R. Offringa</li>
+      <li><a href="https://gitlab.com/aroffringa/wsclean">WSClean</a> and radler, A. R. Offringa et al.</li>
+      <li><a href="https://gitlab.mpcdf.mpg.de/mtr/ducc">ducc0</a>, M. Reinecke</li>
+      <li><a href="https://github.com/ratt-ru/codex-africanus">codex-africanus</a>, S. J. Perkins et al.</li>
+      <li><a href="https://github.com/caracal-pipeline/caracal">CARACal</a>, G. I. G. J&oacute;zsa et al.</li>
+      <li><a href="https://github.com/caracal-pipeline/stimela">Stimela</a>, O. M. Smirnov, S. Makhathini et al.</li>
+      <li><a href="https://github.com/casacore/casacore">casacore</a> and <a href="https://casa.nrao.edu/">CASA</a></li>
+      <li><a href="https://github.com/ratt-ru/breizorro">breizorro</a>, I. Heywood</li>
+      <li><a href="https://github.com/saopicc/DDFacet">DDFacet</a> and killMS, C. Tasse et al.</li>
+      <li><a href="https://github.com/revoltek/losoto">LoSoTo</a>, F. de Gasperin et al.</li>
+      <li><a href="https://github.com/ska-sa/katdal">katdal</a> (SARAO)</li>
+      <li><a href="https://github.com/ratt-ru/eidos">EIDOS</a>, K. M. B. Asad et al.</li>
+      <li><a href="https://github.com/ratt-ru/tigger-lsm">Tigger</a></li>
+      <li><a href="https://github.com/IanHeywood/oxkat">oxkat</a>, I. Heywood</li>
+    </ul>
+    <p class="narrow">The MeerKAT telescope is operated by the South African Radio Astronomy Observatory, which is a facility of the National Research Foundation, an agency of the Department of Science and Innovation.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p><strong style="color:#eceff4">snelkat</strong>, called rang-core up to version 0.6.0.</p>
+      <p>GPL-3.0 as distributed; snelkat's own code is MIT, file by file.</p>
+    </div>
+    <div>
+      <p><a href="https://pythonic.nl/snelkat/">Documentation</a> &middot; <a href="https://github.com/gijzelaerr/snelkat">GitHub</a> &middot; <a href="https://pypi.org/project/snelkat/">PyPI</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/issues">Issues</a></p>
+      <p><a href="https://github.com/gijzelaerr/snelkat/blob/main/CITATION.cff">How to cite</a> &middot; <a href="https://github.com/gijzelaerr/snelkat/blob/main/CONTRIBUTING.md">Contributing</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

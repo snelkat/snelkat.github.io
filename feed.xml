@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>snelkat news</title>
+  <link href="https://snelkat.github.io/"/>
+  <link rel="self" href="https://snelkat.github.io/feed.xml"/>
+  <id>https://snelkat.github.io/</id>
+  <updated>2026-12-21T12:00:00Z</updated>
+  <author><name>Gijs Molenaar</name></author>
+  <entry>
+    <title>snelkat 0.7.0: rang is now snelkat</title>
+    <link href="https://snelkat.github.io/news/snelkat-0.7.0.html"/>
+    <id>https://snelkat.github.io/news/snelkat-0.7.0.html</id>
+    <updated>2026-12-21T12:00:00Z</updated>
+    <summary>snelkat 0.7.0 is on PyPI: the new name for rang-core, a spectral-line chain, ingest and split without CASA, a CARACal configuration converter, and a faster calibrate. Not yet a validated replacement for CARACal.</summary>
+  </entry>
+</feed>
