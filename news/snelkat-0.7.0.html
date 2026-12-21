@@ -50,13 +50,51 @@
   </figure>
 
   <h2>What is new</h2>
+  <p>The headline changes:</p>
   <ul class="ticks">
-    <li><strong>Spectral line.</strong> A <code>line</code> stage and <code>snel line</code> commands for model and continuum subtraction, Doppler regridding, cubes, 3-D masks and QA.</li>
-    <li><strong>No CASA for the first step.</strong> <code>snel ingest</code> turns an MVFv4 archive into a Measurement Set, and <code>snel split</code> cuts one.</li>
+    <li><strong>Spectral line.</strong> A clean-room port of the steps of CARACal 1.2.2's <code>line</code> worker: a <code>line</code> stage and <code>snel line</code> commands for model transfer and subtraction, uv continuum subtraction, Doppler regridding to BARY or LSRK, channel-batch imaging with 3-D masks, cubes, image-plane continuum subtraction, masks with smooth-and-clip or SoFiA, and QA. <code>snel line caracal</code> maps a CARACal line section.</li>
+    <li><strong>No CASA for the first step.</strong> <code>snel ingest</code> turns a MeerKAT MVFv4 archive into a Measurement Set without python-casacore, on Windows and macOS too, with selection, quacking and averaging in the same pass. <code>snel split</code> selects and averages.</li>
     <li><strong>Your CARACal configuration carries over.</strong> <code>snel config from-caracal</code> maps a CARACal YAML onto snelkat's settings and names every key it refuses.</li>
     <li><strong>Faster calibrate, apply, flag and imager read.</strong> See the timings below.</li>
-    <li><strong>New defaults that change results.</strong> The Xf solve weights its cells as CASA's <code>calwt</code> does; CARACal's madmax flags are on for all-Sd self-calibration; and <code>run.stages</code> no longer includes <code>selfcal</code>, so a plain <code>snel run</code> gives the first-generation image in minutes. Add <code>selfcal</code> to <code>run.stages</code> to self-calibrate. The full list is under Behaviour changes in the <a href="https://github.com/gijzelaerr/snelkat/blob/main/CHANGELOG.md">changelog</a>.</li>
+    <li><strong>New defaults that change results.</strong> The Xf solve weights its cells as CASA's <code>calwt</code> does; CARACal's madmax flags are on for all-Sd self-calibration; and <code>run.stages</code> no longer includes <code>selfcal</code>, so a plain <code>snel run</code> gives the first-generation image in minutes. Add <code>selfcal</code> to <code>run.stages</code> to self-calibrate.</li>
   </ul>
+
+  <p>Also new. These are options, off by default; many are checked on simulations or cuts but not yet measured on real data at full size.</p>
+  <h3>Data in and out</h3>
+  <ul class="ticks">
+    <li>An <code>average</code> section: <code>snel run</code> flags at native resolution, averages, then calibrates on the averaged MS.</li>
+    <li><code>snel sdp-cal</code> writes SARAO SDP's archived K, B and G solutions as CASA tables.</li>
+    <li>Weight versions (<code>snel weightversions</code>) save the MS's own weights once before the first write; <code>snel flagversions</code> is CASA's flagmanager as a command.</li>
+    <li><code>gemclean a.ms b.ms ...</code> images several Measurement Sets as one.</li>
+  </ul>
+  <h3>Runs and reports</h3>
+  <ul class="ticks">
+    <li><code>snel report</code> writes a static HTML and JSON report of a run; <code>snel qa</code> checks an image's astrometry and flux scale against RACS, NVSS and SUMSS.</li>
+    <li><code>snel replay</code> reruns a stage from its receipt on copies of its inputs and compares the outputs.</li>
+    <li><code>snel example ms-to-image</code> runs the quick start from the package alone.</li>
+    <li>Flag strategies by field or role, named strategies (<code>tricolour:default</code>, CARACal's checked by SHA-256), and <code>flag.pre</code> for <code>flagdata</code> calls before the strategy.</li>
+    <li>Memory limits and process counts read from the batch system (<code>auto</code>), and <code>SNEL_PROFILE=1</code> for per-stage wall, CPU, memory and I/O.</li>
+    <li>A run checks its whole configuration before it writes anything and reports every problem at once; each stage records its input digests and the code that made it, so a changed input or outdated stage is caught.</li>
+  </ul>
+  <h3>Flagging</h3>
+  <ul class="ticks">
+    <li>Known-RFI lists for UHF and S band; line-safe flagging that protects chosen channels and Galactic HI.</li>
+    <li>A Tricolour pass on the corrected target, as CARACal does; scan-long antenna outlier flagging; AOFlagger's rule for treating input flags as missing.</li>
+  </ul>
+  <h3>Calibration and self-calibration</h3>
+  <ul class="ticks">
+    <li>Polarisation calibration with a calibrator of unknown polarisation: <code>Xfparang+QU</code>, <code>Dflls</code> and <code>snel polfromgain</code>, matching CASA 6.7.6 on a simulation.</li>
+    <li>Xf solves warn about and record 180&deg; branch jumps.</li>
+    <li>A quality-based reference antenna, CASA's FFT delay estimator, delay errors from a sandwich estimator, and a Stokes V reweighting mode that keeps short baselines' weights.</li>
+    <li>Self-calibration solver options for solves that stall from large starting phases, and per-term <code>minuvw_m</code> and <code>gain_clip</code>.</li>
+  </ul>
+  <h3>Imaging</h3>
+  <ul class="ticks">
+    <li>GeMClean's <code>-major-iteration-mode single</code> and <code>-fast-subminor</code>, WSClean 3.6's and radler's behaviour; <code>-padding</code> and WSClean's rank-filter and super-weight options.</li>
+    <li>Primary-beam correction with katbeam or Mauch beams, spectral-index maps, and <code>snel pbcor</code> and <code>snel mosaic</code>.</li>
+    <li><code>snel stability</code>, a research tool that measures how far a clean moves for an input change far below the noise.</li>
+  </ul>
+  <p>Every entry, with issue numbers, tests and the fixes, is in the <a href="https://github.com/gijzelaerr/snelkat/releases/tag/v0.7.0">release notes</a>.</p>
 
   <h2>Timings against 0.6.0</h2>
   <p>Medians of three alternating pairs on two development cuts, on one exclusive host with 36 threads: 2 &times; Intel Xeon E5-2695 v4 (2.10 GHz, 36 cores, AVX2, no AVX-512), 528 GB RAM, Ubuntu 24.04.5 LTS.</p>
@@ -76,6 +114,19 @@
     <p>This release also carries a first, partial comparison with CARACal 1.2.2 as shipped. On one UHF self-calibration and imaging cut, snelkat's images are within every frozen bound of CARACal's, and of a WSClean 3.7 and QuartiCal 0.2.7 stand-in, when GeMClean runs with the opt-in <code>-major-iteration-mode single</code>. With the default <code>dual</code> they are not: faint flux stays in the residual, as it does with WSClean 3.7's default. On a held-out L-band block, snelkat's self-calibration and imaging are comparable with the stand-in. The full UHF chain, the flagging and calibrator rows, and a fair cost comparison are still to come (<a href="https://github.com/gijzelaerr/snelkat/issues/605">#605</a>, for 0.8.0). Until a matched rerun on a Linux host with natively built tools is done, we make no speed claim against WSClean, QuartiCal or CARACal.</p>
     <p>L band misses some acceptance gates, and UHF and S band run end to end but are not validated. The <a href="https://pythonic.nl/snelkat/limits.html">known limits</a> list the rest.</p>
   </div>
+
+  <h2>What comes next</h2>
+  <p><strong>0.8.0: beyond the state of the art?</strong> The question for the next release is whether any part of snelkat does better than WSClean, QuartiCal or CARACal at matched cost. Nothing is promised: winners ship behind an option, the rest are recorded as null results.</p>
+  <ul class="ticks">
+    <li>Complete the CARACal comparison: the full UHF chain, flagging, calibrator rows and the planted-source test (<a href="https://github.com/gijzelaerr/snelkat/issues/605">#605</a>), with a fair, matched rerun of the cost figures.</li>
+    <li>Self-calibration against QuartiCal and WSClean at matched quality: wall time and memory (<a href="https://github.com/gijzelaerr/snelkat/issues/65">#65</a>), and full-size timings on a UHF track (<a href="https://github.com/gijzelaerr/snelkat/issues/607">#607</a>).</li>
+    <li>Whether <code>single</code> should become GeMClean's default major-iteration mode (<a href="https://github.com/gijzelaerr/snelkat/issues/596">#596</a>).</li>
+    <li>Direction-dependent calibration in the pipeline against DDFacet with killMS, and against QuartiCal with WSClean facets (<a href="https://github.com/gijzelaerr/snelkat/issues/396">#396</a>).</li>
+    <li>CLEAN against regularised and learned imagers on MeerKAT truth skies (<a href="https://github.com/gijzelaerr/snelkat/issues/24">#24</a>), and high-cadence imaging for time-domain work (<a href="https://github.com/gijzelaerr/snelkat/issues/597">#597</a>).</li>
+    <li>Ben Hugo's band-top Xf procedure with a check of U's handedness (<a href="https://github.com/gijzelaerr/snelkat/issues/608">#608</a>).</li>
+    <li>Relicensing: rewriting the parts translated from GPL and LGPL code so that all of snelkat can be MIT (<a href="https://github.com/gijzelaerr/snelkat/issues/326">#326</a>).</li>
+  </ul>
+  <p><strong>0.9.0: polish.</strong> The fastest, easiest and most correct tool at every step: speed, usability and correctness work, a multi-node executor and MSv4 stores. <strong>Later:</strong> other telescopes and instruments (LOFAR, VLBI, beamformed pulsar and FRB searches), each only once its own data and reference tool are in hand. The plan is in the <a href="https://github.com/gijzelaerr/snelkat/blob/main/research/roadmap.md">roadmap</a> and on the <a href="https://github.com/gijzelaerr/snelkat/milestones">milestones</a>.</p>
 
   <h2>Switching from rang-core</h2>
   <ol>
