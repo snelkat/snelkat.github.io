@@ -174,6 +174,8 @@ jobs:
         run: |
           mkdir -p _site
           tar -C site -cf - --exclude=.git --exclude=.github --exclude=README.md . | tar -C _site -xf -
+          # Sphinx's build cache is not part of the site.
+          rm -rf _docs/release/.doctrees _docs/dev/.doctrees
           rm -rf _site/docs
           cp -a _docs/release _site/docs
           python3 site/.github/scripts/docs_overlay.py release _site/docs
@@ -188,6 +190,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          include-hidden-files: true  # docs/.source, docs/dev/.source
 
   # Only main deploys; a manual run on another branch builds the site and
   # leaves it as the run's github-pages artifact, to check before merging.
