@@ -1,7 +1,19 @@
 # Builds and deploys https://snelkat.github.io/: the website in this repository
-# at the root, and the snelkat documentation (guides, tutorials, API reference)
-# under /docs/, built from the main branch of the public repository
-# gijzelaerr/snelkat with the same steps as its own docs.yml.
+# at the root and two sets of the snelkat documentation (guides, tutorials,
+# API reference) from the public repository gijzelaerr/snelkat, each with the
+# same steps as its own docs.yml:
+#
+#   /docs/      the latest release (its newest GitHub release tag), so the
+#               docs match what `pip install snelkat` installs;
+#   /docs/dev/  snelkat's main branch, with a "development version" banner on
+#               every page (.github/scripts/docs_overlay.py). The release's
+#               known-limits page and calibration guide link to their
+#               development twins, which hold findings about the release made
+#               after it shipped.
+#
+# Each set has its own search index and menus. Run it by hand with `ref` to
+# build /docs/ from another branch or tag; only runs on main deploy, so a run on
+# another branch only builds (its github-pages artifact can be inspected).
 #
 # Runs on every push here, nightly (when the intro notebooks I6-I8 are executed
 # too), by hand, and when snelkat's docs.yml asks for it after a push to main
@@ -14,6 +26,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "snelkat branch or tag to build the docs from (empty: the latest release)"
+        required: false
+        default: ""
   schedule:
     - cron: "47 3 * * *"
 
@@ -26,7 +43,6 @@ concurrency:
 
 env:
   SNELKAT_REPO: gijzelaerr/snelkat
-  SNELKAT_REF: main
   RUST_VERSION: "1.100.1"
   MATURIN_VERSION: "1.16.0"
   PYTHON_VERSION: "3.14"
@@ -36,17 +52,37 @@ env:
   PYTHONUTF8: "1"
 
 jobs:
-  build:
+  docs:
+    name: docs ${{ matrix.set }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix:
+        set: [release, dev]
     steps:
-      - uses: actions/checkout@v7
-        with:
-          path: site
+      - name: Which snelkat to build the docs from
+        id: ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_REF: ${{ inputs.ref }}
+          SET: ${{ matrix.set }}
+        run: |
+          if [ "$SET" = dev ]; then
+            ref=main
+          else
+            ref="$INPUT_REF"
+            if [ -z "$ref" ]; then
+              ref=$(gh api "repos/$SNELKAT_REPO/releases/latest" --jq .tag_name)
+            fi
+          fi
+          test -n "$ref"
+          echo "Building the $SET docs from $SNELKAT_REPO at $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
           repository: ${{ env.SNELKAT_REPO }}
-          ref: ${{ env.SNELKAT_REF }}
+          ref: ${{ steps.ref.outputs.ref }}
           path: snelkat
       - uses: actions/setup-python@v7
         with:
@@ -61,8 +97,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             snelkat/core/py/target
-          key: docs-cargo-${{ env.RUST_VERSION }}-${{ hashFiles('snelkat/Cargo.lock', 'snelkat/core/Cargo.lock', 'snelkat/core/py/Cargo.lock') }}
-          restore-keys: docs-cargo-${{ env.RUST_VERSION }}-
+          key: docs-cargo-${{ matrix.set }}-${{ env.RUST_VERSION }}-${{ hashFiles('snelkat/Cargo.lock', 'snelkat/core/Cargo.lock', 'snelkat/core/py/Cargo.lock') }}
+          restore-keys: docs-cargo-${{ matrix.set }}-${{ env.RUST_VERSION }}-
       - name: Build the extension and install the docs extras
         working-directory: snelkat
         run: |
@@ -88,8 +124,8 @@ jobs:
             snelkat/docs/tutorials/notebooks/i6-calibration.ipynb
             snelkat/docs/tutorials/notebooks/i7-imaging-and-deconvolution.ipynb
             snelkat/docs/tutorials/notebooks/i8-polarisation.ipynb
-          key: site-intro-nightly-${{ github.run_id }}
-          restore-keys: site-intro-nightly-
+          key: site-intro-nightly-${{ matrix.set }}-${{ github.run_id }}
+          restore-keys: site-intro-nightly-${{ matrix.set }}-
       - name: Execute the notebooks
         working-directory: snelkat
         env:
@@ -106,24 +142,58 @@ jobs:
             snelkat/docs/tutorials/notebooks/i6-calibration.ipynb
             snelkat/docs/tutorials/notebooks/i7-imaging-and-deconvolution.ipynb
             snelkat/docs/tutorials/notebooks/i8-polarisation.ipynb
-          key: site-intro-nightly-${{ github.run_id }}
+          key: site-intro-nightly-${{ matrix.set }}-${{ github.run_id }}
       - name: Build the documentation (warnings are errors)
         working-directory: snelkat
         run: sphinx-build -W --keep-going -b html docs docs/_build/html
+      - name: Record the source
+        run: echo "snelkat ${{ steps.ref.outputs.ref }} $(git -C snelkat rev-parse HEAD)" > snelkat/docs/_build/html/.source
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-${{ matrix.set }}
+          path: snelkat/docs/_build/html
+          include-hidden-files: true
+          retention-days: 7
+
+  assemble:
+    needs: docs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs-release
+          path: _docs/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs-dev
+          path: _docs/dev
       - name: Assemble the site
         run: |
           mkdir -p _site
-          rsync -a --exclude .git --exclude .github --exclude README.md site/ _site/
+          tar -C site -cf - --exclude=.git --exclude=.github --exclude=README.md . | tar -C _site -xf -
           rm -rf _site/docs
-          cp -a snelkat/docs/_build/html _site/docs
-          echo "snelkat $(git -C snelkat rev-parse HEAD)" > _site/docs/.source
-          test -f _site/index.html && test -f _site/docs/index.html
+          cp -a _docs/release _site/docs
+          python3 site/.github/scripts/docs_overlay.py release _site/docs
+          rm -rf _site/docs/dev
+          cp -a _docs/dev _site/docs/dev
+          python3 site/.github/scripts/docs_overlay.py dev _site/docs/dev
+          if grep -rl 'pythonic\.nl/snelkat' _site; then
+            echo "::error::links to pythonic.nl/snelkat remain"; exit 1
+          fi
+          cat _site/docs/.source _site/docs/dev/.source
+          test -f _site/index.html && test -f _site/docs/index.html && test -f _site/docs/dev/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+  # Only main deploys; a manual run on another branch builds the site and
+  # leaves it as the run's github-pages artifact, to check before merging.
   deploy:
-    needs: build
+    if: github.ref == 'refs/heads/main'
+    needs: assemble
     runs-on: ubuntu-24.04
     permissions:
       pages: write

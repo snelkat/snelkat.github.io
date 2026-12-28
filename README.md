@@ -12,7 +12,7 @@ The website is plain HTML and one stylesheet (`.nojekyll` turns Jekyll off). Pre
   and the ESO 137-006 showcase image (`research/eso137-showcase.md` there).
 
 The documentation (guides, tutorials, API reference) is written in the snelkat repository's `docs/` and
-built into `/docs/` of this site by `.github/workflows/pages.yml`, from snelkat's `main`: on every push
+built into `/docs/` of this site by `.github/workflows/pages.yml`, from snelkat's latest release tag (so the docs match `pip install snelkat`): on every push
 here, nightly, by hand, and after each push to snelkat's `main` when that repository has the secret
 `SNELKAT_SITE_TOKEN`. Pages source: GitHub Actions. Do not commit a `docs/` folder here; the workflow
 replaces it.
